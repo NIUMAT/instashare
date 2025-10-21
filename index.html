@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mihaaru News Story Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .mihaaru-logo {
+            height: 60px;
+            width: auto;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preview-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 {
+            margin-bottom: 20px;
+            color: #2d3748;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            border-color: #3182ce;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(49, 130, 206, 0.2);
+        }
+        
+        button:hover {
+            background: #2b6cb0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(49, 130, 206, 0.3);
+        }
+        
+        .story-preview {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            background: white;
+        }
+        
+        .story-image {
+            width: 100%;
+            height: 50%;
+            object-fit: cover;
+        }
+        
+        .story-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.8) 100%);
+        }
+        
+        .story-content {
+            position: absolute;
+            top: 55%; /* Positioned between image and bottom */
+            left: 0;
+            width: 100%;
+            padding: 30px;
+            color: white;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 45%; /* Takes the remaining space after image */
+        }
+        
+        .story-headline {
+            font-family: 'DAM Madheeh', 'Arial', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            text-align: right;
+        }
+        
+        .story-summary {
+            font-family: 'MV Iyyu Formal', 'Arial', sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            max-height: 120px;
+            overflow: hidden;
+            text-align: right;
+        }
+        
+        .story-link {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s;
+            align-self: flex-end;
+        }
+        
+        .story-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .story-logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 3;
+        }
+        
+        .logo-img {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        
+        .story-website {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 3;
+        }
+        
+        .download-btn {
+            background: #38a169;
+            margin-top: 15px;
+        }
+        
+        .download-btn:hover {
+            background: #2f855a;
+        }
+        
+        .share-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .instagram-btn {
+            background: linear-gradient(45deg, #405DE6, #5851DB, #833AB4, #C13584, #E1306C, #FD1D1D);
+        }
+        
+        .facebook-btn {
+            background: #1877F2;
+        }
+        
+        .instagram-btn:hover {
+            background: linear-gradient(45deg, #3448c5, #4a43c0, #72329d, #a92d73, #c2285d, #e01a1a);
+        }
+        
+        .facebook-btn:hover {
+            background: #1664d9;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #3182ce;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #e53e3e;
+            background: rgba(229, 62, 62, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3182ce;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .news-examples {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .news-example {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .news-example:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #3182ce;
+        }
+        
+        .news-example h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+        
+        .news-example p {
+            font-size: 12px;
+            color: #718096;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .secondary-btn {
+            background: #718096;
+        }
+        
+        .secondary-btn:hover {
+            background: #636f83;
+        }
+        
+        /* Font face definitions */
+        @font-face {
+            font-family: 'DAM Madheeh';
+            src: url('https://dhivehi.mv/fonts/data/df/DAM_Madheeh.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        @font-face {
+            font-family: 'MV Iyyu Formal';
+            src: url('https://dhivehi.mv/fonts/data/df/Mv_Iyyu_Formal.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        .font-notice {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .branding {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .brand-text {
+            color: white;
+            font-size: 14px;
+        }
+        
+        .brand-logo-small {
+            height: 20px;
+            width: auto;
+        }
+        
+        .font-sample {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .font-sample div {
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: #f1f5f9;
+        }
+        
+        .headline-sample {
+            font-family: 'DAM Madheeh', sans-serif;
+        }
+        
+        .summary-sample {
+            font-family: 'MV Iyyu Formal', sans-serif;
+        }
+        
+        .success-message {
+            display: none;
+            background: #38a169;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .share-instructions {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #718096;
+            text-align: center;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .modal-close {
+            background: #718096;
+        }
+        
+        .modal-close:hover {
+            background: #636f83;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <img src="https://cdn.mihaaru.com/assets/mhr/images/logo-header.png" alt="Mihaaru Logo" class="mihaaru-logo">
+            <h1>Instagram Story Generator</h1>
+        </div>
+        <p>Create engaging Instagram stories for Mihaaru news in seconds</p>
+        
+        <div class="font-sample">
+            <div class="headline-sample">Headline: DAM Madheeh Font</div>
+            <div class="summary-sample">Summary: MV Iyyu Formal Font</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="input-section">
+            <h2>Enter News Details</h2>
+            <div class="form-group">
+                <label for="newsUrl">News Article URL</label>
+                <input type="text" id="newsUrl" placeholder="https://mihaaru.com/news/headline">
+            </div>
+            
+            <div class="form-group">
+                <label for="headline">Headline</label>
+                <input type="text" id="headline" placeholder="Enter your news headline">
+            </div>
+            
+            <div class="form-group">
+                <label for="summary">Summary</label>
+                <textarea id="summary" placeholder="Enter a brief summary of the news story..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="imageUrl">Image URL</label>
+                <input type="text" id="imageUrl" placeholder="https://mihaaru.com/images/news-image.jpg">
+            </div>
+            
+            <div class="action-buttons">
+                <button id="generateBtn">Generate Story</button>
+                <button class="secondary-btn" id="clearBtn">Clear Form</button>
+            </div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Creating your story...</p>
+            </div>
+            
+            <div class="error" id="errorMessage">
+                Error: Could not generate story. Please check your inputs and try again.
+            </div>
+            
+            <div class="success-message" id="successMessage">
+                Story downloaded successfully!
+            </div>
+            
+            <div class="instructions">
+                <h3>How to Use</h3>
+                <ol>
+                    <li>Enter the URL of your Mihaaru news article</li>
+                    <li>Add a compelling headline and summary</li>
+                    <li>Provide an image URL or use our placeholder</li>
+                    <li>Click "Generate Story" to create your Instagram story</li>
+                    <li>Download and share on Instagram or Facebook</li>
+                </ol>
+            </div>
+            
+            <div class="news-examples">
+                <div class="news-example" data-example="1">
+                    <h4>Politics</h4>
+                    <p>President announces new economic reforms</p>
+                </div>
+                <div class="news-example" data-example="2">
+                    <h4>Sports</h4>
+                    <p>National team qualifies for international tournament</p>
+                </div>
+                <div class="news-example" data-example="3">
+                    <h4>Business</h4>
+                    <p>New investment opportunities in tourism sector</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview-section">
+            <h2>Story Preview</h2>
+            <div class="story-preview" id="storyPreview">
+                <div class="story-logo">
+                    <img src="https://cdn.mihaaru.com/assets/mhr/images/logo-header.png" alt="Mihaaru Logo" class="logo-img">
+                </div>
+                <div class="story-website" id="storyWebsite">mihaaru.com</div>
+                <img src="" alt="News Image" class="story-image" id="storyImage">
+                <div class="story-overlay"></div>
+                <div class="story-content">
+                    <div class="story-headline" id="storyHeadline">Your news headline will appear here</div>
+                    <div class="story-summary" id="storySummary">A brief summary of your news story will appear in this section, providing context and key details for your audience.</div>
+                    <a href="#" class="story-link" id="storyLink">Read Full Story on Mihaaru</a>
+                </div>
+            </div>
+            <div class="font-notice">Headline: DAM Madheeh Font | Summary: MV Iyyu Formal Font</div>
+            <button class="download-btn" id="downloadBtn">
+                <i class="fas fa-download"></i> Download Story
+            </button>
+            
+            <div class="share-buttons">
+                <button class="instagram-btn" id="shareInstagramBtn">
+                    <i class="fab fa-instagram"></i> Share to Instagram
+                </button>
+                <button class="facebook-btn" id="shareFacebookBtn">
+                    <i class="fab fa-facebook"></i> Share to Facebook
+                </button>
+            </div>
+            <div class="share-instructions">
+                Note: For direct sharing, you'll need to download the story first and then upload it to Instagram or Facebook
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Instructions Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Share to Instagram</h3>
+            <p id="modalMessage">To share your story, follow these steps:</p>
+            <ol style="text-align: left; margin-bottom: 20px;">
+                <li>Download the story image using the "Download Story" button</li>
+                <li>Open the Instagram/Facebook app on your mobile device</li>
+                <li>Create a new story post</li>
+                <li>Upload the downloaded image</li>
+                <li>Add any additional text or stickers if desired</li>
+                <li>Share with your followers!</li>
+            </ol>
+            <div class="modal-buttons">
+                <button class="download-btn" id="modalDownloadBtn">
+                    <i class="fas fa-download"></i> Download Story
+                </button>
+                <button class="modal-close" id="modalCloseBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="branding">
+        <img src="https://cdn.mihaaru.com/assets/mhr/images/logo-header.png" alt="Mihaaru Logo" class="brand-logo-small">
+        <span class="brand-text">Mihaaru News Story Generator</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const shareInstagramBtn = document.getElementById('shareInstagramBtn');
+            const shareFacebookBtn = document.getElementById('shareFacebookBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const storyPreview = document.getElementById('storyPreview');
+            const storyImage = document.getElementById('storyImage');
+            const storyHeadline = document.getElementById('storyHeadline');
+            const storySummary = document.getElementById('storySummary');
+            const storyWebsite = document.getElementById('storyWebsite');
+            const storyLink = document.getElementById('storyLink');
+            const newsExamples = document.querySelectorAll('.news-example');
+            const shareModal = document.getElementById('shareModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            
+            // Example data for quick testing
+            const examples = {
+                1: {
+                    headline: "President Announces Major Economic Reforms",
+                    summary: "The President has unveiled a comprehensive package of economic reforms aimed at boosting growth and creating new job opportunities across various sectors of the economy.",
+                    image: "https://images.unsplash.com/photo-1583324113626-70b8c9edafc7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    url: "https://mihaaru.com/news/politics",
+                    website: "mihaaru.com"
+                },
+                2: {
+                    headline: "National Football Team Qualifies for Asian Cup",
+                    summary: "In a historic achievement, the national football team has secured qualification for the upcoming Asian Cup tournament after a thrilling victory in the final qualifying match.",
+                    image: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    url: "https://mihaaru.com/news/sports",
+                    website: "mihaaru.com"
+                },
+                3: {
+                    headline: "New Tourism Investment Opportunities Announced",
+                    summary: "The government has identified several new areas for tourism investment, with special incentives offered for sustainable development projects in the hospitality sector.",
+                    image: "https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    url: "https://mihaaru.com/news/business",
+                    website: "mihaaru.com"
+                }
+            };
+            
+            generateBtn.addEventListener('click', generateStory);
+            downloadBtn.addEventListener('click', downloadStory);
+            clearBtn.addEventListener('click', clearForm);
+            shareInstagramBtn.addEventListener('click', () => showShareModal('Instagram'));
+            shareFacebookBtn.addEventListener('click', () => showShareModal('Facebook'));
+            modalDownloadBtn.addEventListener('click', downloadStory);
+            modalCloseBtn.addEventListener('click', closeModal);
+            
+            // Close modal when clicking outside
+            shareModal.addEventListener('click', function(e) {
+                if (e.target === shareModal) {
+                    closeModal();
+                }
+            });
+            
+            // Add event listeners to example news items
+            newsExamples.forEach(example => {
+                example.addEventListener('click', function() {
+                    const exampleId = this.getAttribute('data-example');
+                    loadExample(exampleId);
+                });
+            });
+            
+            function generateStory() {
+                const newsUrl = document.getElementById('newsUrl').value.trim();
+                const headlineInput = document.getElementById('headline').value.trim();
+                const summaryInput = document.getElementById('summary').value.trim();
+                const imageUrlInput = document.getElementById('imageUrl').value.trim();
+                
+                // Validate inputs
+                if (!headlineInput) {
+                    showError("Please enter a headline for your story");
+                    return;
+                }
+                
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                
+                // Simulate processing delay
+                setTimeout(() => {
+                    try {
+                        let headline = headlineInput;
+                        let summary = summaryInput || "Read the full story for more details on this developing news.";
+                        let imageUrl = imageUrlInput || "https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+                        let websiteName = "mihaaru.com";
+                        
+                        // Extract website name from URL if provided
+                        if (newsUrl) {
+                            try {
+                                const urlObj = new URL(newsUrl);
+                                websiteName = urlObj.hostname.replace('www.', '');
+                                storyLink.href = newsUrl;
+                            } catch (e) {
+                                console.error('Invalid URL:', e);
+                                storyLink.href = "#";
+                            }
+                        } else {
+                            storyLink.href = "#";
+                        }
+                        
+                        // Update the story preview
+                        storyHeadline.textContent = headline;
+                        storySummary.textContent = summary;
+                        storyWebsite.textContent = websiteName;
+                        
+                        // Load image with error handling
+                        storyImage.src = imageUrl;
+                        storyImage.onload = function() {
+                            loadingIndicator.style.display = 'none';
+                        };
+                        storyImage.onerror = function() {
+                            // If image fails to load, use a placeholder
+                            storyImage.src = "https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+                            loadingIndicator.style.display = 'none';
+                        };
+                        
+                    } catch (error) {
+                        console.error('Error generating story:', error);
+                        loadingIndicator.style.display = 'none';
+                        showError("An error occurred while generating your story");
+                    }
+                }, 1500);
+            }
+            
+            function loadExample(exampleId) {
+                const example = examples[exampleId];
+                if (example) {
+                    document.getElementById('headline').value = example.headline;
+                    document.getElementById('summary').value = example.summary;
+                    document.getElementById('imageUrl').value = example.image;
+                    document.getElementById('newsUrl').value = example.url;
+                    
+                    // Auto-generate the story
+                    generateStory();
+                }
+            }
+            
+            function clearForm() {
+                document.getElementById('newsUrl').value = '';
+                document.getElementById('headline').value = '';
+                document.getElementById('summary').value = '';
+                document.getElementById('imageUrl').value = '';
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+            
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+            }
+            
+            function downloadStory() {
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+                
+                // Use html2canvas to convert the story preview to an image
+                html2canvas(storyPreview, {
+                    scale: 2, // Higher quality
+                    useCORS: true, // Allow cross-origin images
+                    backgroundColor: null // Transparent background
+                }).then(canvas => {
+                    // Convert canvas to blob
+                    canvas.toBlob(function(blob) {
+                        // Create download link
+                        const link = document.createElement('a');
+                        link.download = 'mihaaru-instagram-story.png';
+                        link.href = URL.createObjectURL(blob);
+                        link.click();
+                        
+                        // Clean up
+                        URL.revokeObjectURL(link.href);
+                        
+                        // Hide loading indicator and show success message
+                        loadingIndicator.style.display = 'none';
+                        showSuccess('Story downloaded successfully!');
+                        
+                        // Close modal if open
+                        closeModal();
+                    }, 'image/png');
+                }).catch(error => {
+                    console.error('Error generating image:', error);
+                    loadingIndicator.style.display = 'none';
+                    showError('Failed to download story. Please try again.');
+                });
+            }
+            
+            function showShareModal(platform) {
+                modalTitle.textContent = `Share to ${platform}`;
+                modalMessage.textContent = `To share your story on ${platform}, follow these steps:`;
+                shareModal.style.display = 'flex';
+            }
+            
+            function closeModal() {
+                shareModal.style.display = 'none';
+            }
+            
+            // Initialize with a sample story
+            setTimeout(() => {
+                loadExample(1);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
